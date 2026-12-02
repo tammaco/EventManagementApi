@@ -41,23 +41,6 @@ public class ApiResult<T> : ApiBaseResult
         Message = message;
         Data = data;
     }
-
-    /// <summary>
-    /// Конструктор для ошибок
-    /// </summary>
-    /// <param name="message"></param>
-    private ApiResult(string message)
-    {
-        Success = false;
-        Message = message;
-    }
-
-    /// <summary>
-    /// Метод для ошибки
-    /// </summary>
-    /// <param name="message"></param>
-    /// <returns></returns>
-    public static ApiResult<T> Fail(string message) => new(message);
 }
 
 /// <summary>

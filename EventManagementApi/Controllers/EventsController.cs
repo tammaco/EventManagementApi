@@ -11,7 +11,7 @@ namespace EventManagementApi.Controllers;
 ///  Контроллер управления событиями
 /// </summary>
 /// <param name="eventService"></param>
-[Route("api/[controller]")]
+[Route("events")]
 public class EventsController(IEventService eventService) : BaseApiController
 {
     private readonly IEventService _eventService = eventService;
@@ -70,7 +70,7 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// <param name="dto">DTO модели события</param>
     /// <returns></returns>
     [HttpPut("{id}")]
-    [ProducesResponseType(typeof(ApiResult<Event>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResult<Event>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResult), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResult), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(int id, [FromBody] EventDto dto)

@@ -17,7 +17,7 @@ dotnet build
 dotnet run --project EventManagementApi --launch-profile http
 ```
 
-Или из IDE: открыть `EventManagementApi.sln`, выбрать профиль `https` и нажать **F5**.
+Или из IDE: открыть `EventManagementApi.slnx`, выбрать профиль `https` и нажать **F5**.
 
 ---
 
@@ -49,14 +49,15 @@ dotnet run --project EventManagementApi --launch-profile http
 |---|---|---|---|
 | `title` | `string` | да | не пустая строка |
 | `description` | `string?` | нет | — |
-| `startAt` | `DateTime` | да | в диапазоне `2020-01-01 … 2030-12-31` |
-| `endAt` | `DateTime` | да | в диапазоне `2020-01-01 … 2030-12-31`, **позже** `startAt` |
+| `startAt` | `DateTime` | да | в формате ISO 8601 с указанием смещения от UTC |
+| `endAt` | `DateTime` | да | в формате ISO 8601 с указанием смещения от UTC, **позже** `startAt` |
 
 ---
 
 ## API
 
-Базовый путь: `/api/events`. Все ответы API возвращаются в едином формате.
+Базовый путь: `/events`. Все ответы API возвращаются в едином формате.
+В ответах с ошибкой (`success: false`) поле `data` отсуствует.
 
 Успешный ответ:
 
@@ -73,20 +74,19 @@ dotnet run --project EventManagementApi --launch-profile http
 {
   "success": false,
   "dateTime": "2026-11-30T12:00:00Z",
-  "message": "Текст ошибки",
-  "data": null
+  "message": "Текст ошибки"
 }
 ```
 
 
-### GET /api/events
+### GET /events
 
 Получить список всех событий.
 
 **Запрос**
 
 ```bash
-curl http://localhost:5295/api/events
+curl http://localhost:5295/events
 ```
 
 **Ответ `200 OK`**
@@ -117,7 +117,7 @@ curl http://localhost:5295/api/events
 
 ---
 
-### GET /api/events/{id}
+### GET /events/{id}
 
 Получить событие по идентификатору.
 
@@ -130,7 +130,7 @@ curl http://localhost:5295/api/events
 **Запрос**
 
 ```bash
-curl http://localhost:5295/api/events/1
+curl http://localhost:5295/events/1
 ```
 
 **Ответ `200 OK`** — объект `Event`.
@@ -139,7 +139,7 @@ curl http://localhost:5295/api/events/1
 
 ---
 
-### POST /api/events
+### POST /events
 
 Создать новое событие. `id` генерируется сервером.
 
@@ -148,7 +148,7 @@ curl http://localhost:5295/api/events/1
 **Запрос**
 
 ```bash
-curl -X POST http://localhost:5295/api/events \
+curl -X POST http://localhost:5295/events \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Митинг по C# 13",
@@ -160,13 +160,13 @@ curl -X POST http://localhost:5295/api/events \
 
 **Ответ `201 Created`**
 
-Заголовок `Location: /api/events/{newId}`, тело — созданный `Event` в поле data.
+Заголовок `Location: /events/{newId}`, тело — созданный `Event` в поле data.
 
 **Ответ `400 Bad Request`** — ошибка валидации. Поле success: false, в message перечислены ошибки.
 
 ---
 
-### PUT /api/events/{id}
+### PUT /events/{id}
 
 Полностью обновить существующее событие. Все поля `EventDto` обязательны.
 
@@ -181,7 +181,7 @@ curl -X POST http://localhost:5295/api/events \
 **Запрос**
 
 ```bash
-curl -X PUT http://localhost:5295/api/events/1 \
+curl -X PUT http://localhost:5295/events/1 \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Ежегодная конференция .NET (обновлено)",
@@ -199,7 +199,7 @@ curl -X PUT http://localhost:5295/api/events/1 \
 
 ---
 
-### DELETE /api/events/{id}
+### DELETE /events/{id}
 
 Удалить событие.
 
@@ -212,7 +212,7 @@ curl -X PUT http://localhost:5295/api/events/1 \
 **Запрос**
 
 ```bash
-curl -X DELETE http://localhost:5295/api/events/1
+curl -X DELETE http://localhost:5295/events/1
 ```
 
 **Ответ `204 No Content`** — событие удалено, тело пустое.
@@ -228,7 +228,7 @@ curl -X DELETE http://localhost:5295/api/events/1
 | `200 OK` | Успешный `GET`, `PUT` |
 | `201 Created` | Успешный `POST` (с заголовком `Location`) |
 | `204 No Content` | Успешный `DELETE` |
-| `400 Bad Request` | Ошибка валидации тела запроса |
+| `400 Bad Request` | Ошибка валидации тела запроса или некорректный JSON (формат `ApiResult`, без поля `data`) |
 | `404 Not Found` | Событие с указанным `id` не найдено |
 | `500 Internal Server Error` | Необработанное исключение |
 
@@ -237,13 +237,13 @@ curl -X DELETE http://localhost:5295/api/events/1
 ## Валидация
 
 Валидация выполняется автоматически благодаря [ApiController] + DataAnnotations + IValidatableObject на EventDto. 
-При ошибке возвращается 400 Bad Request в едином формате ApiResult (success: false, описание ошибок в message).
+При ошибке возвращается `400 Bad Request` в едином формате `ApiResult`:`success: false`, описание ошибок в `message`, поле `data` отсутствует.
 
 Проверяемые правила:
 
 1. `title` — обязательное, не пустая строка (`[Required]`).
-2. `startAt` — обязательное (`[Required]`), в диапазоне `2020-01-01 … 2030-12-31` (`[Range]`).
-3. `endAt` — обязательное (`[Required]`), в диапазоне `2020-01-01 … 2030-12-31` (`[Range]`).
+2. `startAt` — обязательное (`[Required]`), в формате ISO 8601 с указанием смещения от UTC.
+3. `endAt` — обязательное (`[Required]`), в формате ISO 8601 с указанием смещения от UTC.
 4. `endAt` > `startAt` — кросс-полевая проверка в `EventDto.Validate`.
 
 ---
@@ -252,7 +252,7 @@ curl -X DELETE http://localhost:5295/api/events/1
 
 Слои:
 
-- **Controllers** — HTTP-слой: маршрутизация, коды ответов, `ProblemDetails`.
+- **Controllers** — HTTP-слой: маршрутизация, коды ответов, единый формат ответа `ApiResult`.
 - **Application.Services** — бизнес-логика, работа с хранилищем.
 - **Models** — доменные модели и DTO.
 

@@ -1,5 +1,6 @@
 ﻿using EventManagementApi.Application.Interfaces;
 using EventManagementApi.Models.Event;
+using System.Collections.Concurrent;
 
 namespace EventManagementApi.Application.Services;
 
@@ -11,85 +12,116 @@ public class EventService : IEventService
     /// <summary>
     /// Имитация базы данных
     /// </summary>
-    private static List<Event> _events = new()
+    private readonly ConcurrentDictionary<int, Event> _events = new();
+    /// <summary>
+    /// Счётчик событий
+    /// </summary>
+    private int _nextId;
+
+    /// <summary>
+    /// Конструтор сервиса событий
+    /// </summary>
+    public EventService()
     {
-        new Event
+        Event[] initialValues = 
         {
-            Id = 1,
-            Title = "Ежегодная конференция .NET",
-            StartAt = DateTime.UtcNow.AddDays(-3),
-            EndAt   = DateTime.UtcNow.AddDays(-2),
-            Description = "Продвинутая разработка на C# и .NET"
-        },
-        new Event
-        {
-            Id = 2,
-            Title = "Хакатон по микросервисам",
-            StartAt = DateTime.UtcNow.AddDays(-5),
-            EndAt   = DateTime.UtcNow.AddDays(-4),
-        },
+            new Event
+            {
+                Id = 1,
+                Title = "Ежегодная конференция .NET",
+                StartAt = DateTime.UtcNow.AddDays(-3),
+                EndAt   = DateTime.UtcNow.AddDays(-2),
+                Description = "Продвинутая разработка на C# и .NET"
+            },
+            new Event
+            {
+                Id = 2,
+                Title = "Хакатон по микросервисам",
+                StartAt = DateTime.UtcNow.AddDays(-5),
+                EndAt   = DateTime.UtcNow.AddDays(-4),
+            },
+        };
+
+        foreach (var e in initialValues)
+            _events[e.Id] = e;
+
+        _nextId = 2;
+    }
+
+    /// <summary>
+    /// Копирует событие для безопасной передачи
+    /// </summary>
+    /// <param name="e"></param>
+    /// <returns></returns>
+    public Event Copy(Event e) => new()
+    {
+        Id = e.Id,
+        Title = e.Title,
+        StartAt = e.StartAt,
+        EndAt = e.EndAt,
+        Description = e.Description,
     };
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<Event>> GetAllEventsAsync(CancellationToken ct)
+    public Task<IReadOnlyList<Event>> GetAllEventsAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
 
-        return _events.AsReadOnly();
+        List<Event> snapshot = [.. _events.Values.Select(Copy)];
+
+        return Task.FromResult<IReadOnlyList<Event>>(snapshot);
     }
 
     /// <inheritdoc/>
-    public async Task<Event?> GetEventByIdAsync(int id)
+    public Task<Event?> GetEventByIdAsync(int id)
     {
-        return FindEvent(id);
+        if (_events.TryGetValue(id, out var found))
+            return Task.FromResult<Event?>(Copy(found));
+
+        return Task.FromResult<Event?>(null);
     }
 
     /// <inheritdoc/>
-    public async Task<Event> CreateEventAsync(EventDto dto)
+    public Task<Event> CreateEventAsync(EventDto dto)
     {
         Event newEvent = new()
         {
-            Id = _events.Any() ? _events.Max(o => o.Id) + 1 : 1,
+            Id = Interlocked.Increment(ref _nextId),
             Title = dto.Title,
-            StartAt = dto.StartAt!.Value,
-            EndAt = dto.EndAt!.Value,
+            StartAt = dto.StartAt!.Value.UtcDateTime,
+            EndAt = dto.EndAt!.Value.UtcDateTime,
             Description = dto.Description,
         };
 
-        _events.Add(newEvent);
+        _events.TryAdd(newEvent.Id, newEvent);
 
-        return await Task.FromResult(newEvent);
+        return Task.FromResult(Copy(newEvent));
     }
 
     /// <inheritdoc/>
-    public async Task<Event?> UpdateEventAsync(int id, EventDto dto)
+    public Task<Event?> UpdateEventAsync(int id, EventDto dto)
     {
-        var existingEvent = FindEvent(id);
-        if (existingEvent is null) 
-            return null;
+        if (!_events.TryGetValue(id, out var existingEvent))
+            return Task.FromResult<Event?>(null);
 
-        existingEvent.Title = dto.Title;
-        existingEvent.StartAt = dto.StartAt!.Value;
-        existingEvent.EndAt = dto.EndAt!.Value;
-        existingEvent.Description = dto.Description;
+        var updatedEvent = new Event
+        {
+            Id = id,
+            Title = dto.Title,
+            StartAt = dto.StartAt!.Value.UtcDateTime,
+            EndAt = dto.EndAt!.Value.UtcDateTime,
+            Description = dto.Description,
+        };
 
-        return existingEvent;
+        if (_events.TryUpdate(id, updatedEvent, existingEvent))
+            return Task.FromResult<Event?>(Copy(updatedEvent));
+
+        return Task.FromResult<Event?>(null);
     }
 
     /// <inheritdoc/>
-    public async Task<bool> RemoveEventAsync(int id)
+    public Task<bool> RemoveEventAsync(int id)
     {
-        Event? existingEvent = FindEvent(id);
-        if (existingEvent is null)
-            return false;
-
-        _events.Remove(existingEvent);
-
-        return true;
-    }
-
-    private Event? FindEvent(int id)
-    {
-        return _events.FirstOrDefault(o => o.Id == id); 
+        return Task.FromResult(_events.TryRemove(id, out _));
     }
 }

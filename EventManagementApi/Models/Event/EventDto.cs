@@ -19,18 +19,16 @@ public record EventDto : IValidatableObject
     public string? Description { get; set; }
 
     /// <summary>
-    /// Дата начала события
+    /// Дата начала события в формате ISO 8601 с указанием смещения от UTC
     /// </summary>
-    [Range(typeof(DateTime), "2020-01-01", "2030-12-31", ErrorMessage = "Некорректная дата начала события")]
     [Required(ErrorMessage = "Дата начала обязательна")]
-    public DateTime? StartAt { get; set; }
+    public DateTimeOffset? StartAt { get; set; }
 
     /// <summary>
-    /// Дата окончания события
+    /// Дата окончания события в формате ISO 8601 с указанием смещения от UTC
     /// </summary>
-    [Range(typeof(DateTime), "2020-01-01", "2030-12-31", ErrorMessage = "Некорректная дата окончания события")]
     [Required(ErrorMessage = "Дата окончания обязательна")]
-    public DateTime? EndAt { get; set; }
+    public DateTimeOffset? EndAt { get; set; }
 
     /// <summary>
     /// Валидация модели события
@@ -39,6 +37,12 @@ public record EventDto : IValidatableObject
     /// <returns></returns>
     public IEnumerable<ValidationResult> Validate(ValidationContext ctx)
     {
+        if (!StartAt.HasValue || StartAt.Value == default)
+            yield return new ValidationResult("Дата начала обязательна", [nameof(StartAt)]);
+
+        if (!EndAt.HasValue || EndAt.Value == default)
+            yield return new ValidationResult("Дата окончания обязательна", [nameof(EndAt)]);
+
         if (StartAt.HasValue && EndAt.HasValue && EndAt <= StartAt)
         {
             yield return new ValidationResult(

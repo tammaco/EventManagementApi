@@ -15,7 +15,7 @@ public static class DependencyInjection
     /// <returns></returns>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddScoped<IEventService, EventService>();
+        services.AddSingleton<IEventService, EventService>();
 
         return services;
     }

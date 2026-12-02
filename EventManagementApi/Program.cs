@@ -1,11 +1,10 @@
 using EventManagementApi.Application;
-using EventManagementApi.Infrastructure;
 using EventManagementApi.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
-    .AddInfrastructure(builder.Configuration)
+    //.AddInfrastructure(builder.Configuration)
     .AddApplication()
     .AddPresentation();
 

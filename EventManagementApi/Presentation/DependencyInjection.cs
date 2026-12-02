@@ -1,5 +1,6 @@
 ﻿using EventManagementApi.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.Reflection;
 
 namespace EventManagementApi.Presentation;
@@ -9,6 +10,35 @@ namespace EventManagementApi.Presentation;
 /// </summary>
 public static class DependencyInjection
 {
+    /// <summary>
+    /// Метод преобразования в читаемый вид ошибки
+    /// </summary>
+    /// <param name="key"></param>
+    /// <param name="error"></param>
+    /// <returns></returns>
+    static string ToMessage(string key, ModelError error)
+    {
+        var field = key.TrimStart('$', '.');
+        if (field is "" or "dto") field = null;
+
+        if (error.Exception is System.Text.Json.JsonException
+            || (error.ErrorMessage?.Contains("could not be converted", StringComparison.OrdinalIgnoreCase) ?? false)
+            || (error.ErrorMessage?.Contains("LineNumber:", StringComparison.OrdinalIgnoreCase) ?? false))
+        {
+            return field is null
+                ? "Некорректный формат запроса"
+                : $"Поле '{field}' имеет неверный формат";
+        }
+
+        if (string.IsNullOrWhiteSpace(error.ErrorMessage))
+            return field is null ? "Некорректный формат запроса" : $"Поле '{field}' имеет неверный формат";
+
+        if (error.ErrorMessage.Contains("field is required", StringComparison.OrdinalIgnoreCase))
+            return field is null ? "Тело запроса обязательно" : $"Поле '{field}' обязательно";
+
+        return field is null ? error.ErrorMessage : $"{field}: {error.ErrorMessage}";
+    }
+
     /// <summary>
     /// Метод добавление зависимостей
     /// </summary>
@@ -20,18 +50,20 @@ public static class DependencyInjection
             .ConfigureApiBehaviorOptions(options =>
         {
             options.InvalidModelStateResponseFactory = context =>
-            {     
-                var errors = context.ModelState
-                    .Where(kv => kv.Value?.Errors.Count > 0)
-                    .ToDictionary(
-                        kv => kv.Key,
-                        kv => kv.Value!.Errors.Select(e => e.ErrorMessage));
+            {
+                List<string> fieldMessages = [.. context.ModelState
+                 .Where(kv => kv.Value?.Errors.Count > 0 && kv.Key is not ("" or "$" or "dto"))
+                 .SelectMany(kv => kv.Value!.Errors.Select(e => ToMessage(kv.Key, e)))
+                 .Distinct()];
 
-                var errorsString = string.Join("; ", errors.Select(kv =>
-                     $"{kv.Key} - {string.Join(" ", kv.Value)}"
-                 ));
+                List<string> messages = fieldMessages.Count > 0
+                    ? fieldMessages
+                    : [.. context.ModelState
+                        .Where(kv => kv.Value?.Errors.Count > 0)
+                        .SelectMany(kv => kv.Value!.Errors.Select(e => ToMessage(kv.Key, e)))
+                        .Distinct()];
 
-                return new BadRequestObjectResult(ApiResult.Fail($"Ошибка валидации: {errorsString}"));
+                return new BadRequestObjectResult(ApiResult.Fail("Ошибка валидации: " + string.Join("; ", messages)));
             };
         });
 

@@ -18,11 +18,11 @@ public class Event
     /// </summary>
     public string? Description { get; set; }
     /// <summary>
-    /// Дата начала события
+    /// Дата начала события (UTC)
     /// </summary>
     public required DateTime StartAt { get; set; }
     /// <summary>
-    /// Дата окончания события
+    /// Дата окончания события (UTC)
     /// </summary>
     public required DateTime EndAt { get; set; }
 }
