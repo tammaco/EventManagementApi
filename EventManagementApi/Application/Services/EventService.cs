@@ -45,7 +45,7 @@ public class EventService : IEventService
         foreach (var e in initialValues)
             _events[e.Id] = e;
 
-        _nextId = 2;
+        _nextId = initialValues.Length;
     }
 
     /// <summary>
