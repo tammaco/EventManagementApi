@@ -53,7 +53,7 @@ public class EventService : IEventService
     /// </summary>
     /// <param name="e"></param>
     /// <returns></returns>
-    public Event Copy(Event e) => new()
+    private Event Copy(Event e) => new()
     {
         Id = e.Id,
         Title = e.Title,
