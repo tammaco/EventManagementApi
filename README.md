@@ -49,8 +49,8 @@ dotnet run --project EventManagementApi --launch-profile http
 |---|---|---|---|
 | `title` | `string` | да | не пустая строка |
 | `description` | `string?` | нет | — |
-| `startAt` | `DateTime` | да | в формате ISO 8601 с указанием смещения от UTC |
-| `endAt` | `DateTime` | да | в формате ISO 8601 с указанием смещения от UTC, **позже** `startAt` |
+| `startAt` | `DateTimeOffset` | да | в формате ISO 8601 с указанием смещения от UTC |
+| `endAt` | `DateTimeOffset` | да | в формате ISO 8601 с указанием смещения от UTC, **позже** `startAt` |
 
 ---
 
