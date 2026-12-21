@@ -1,0 +1,20 @@
+﻿namespace EventManagementApi.Models.Event;
+
+/// <summary>
+/// Фильтр для выборки мерприятий
+/// </summary>
+public record EventFilter
+{
+    /// <summary>
+    /// Поиск по названию
+    /// </summary>
+    public string? title { get; init; }
+    /// <summary>
+    /// Дата начала с
+    /// </summary>
+    public DateTime? from { get; init; }
+    /// <summary>
+    /// Дата начала до
+    /// </summary>
+    public DateTime? to { get; init; }
+}

@@ -23,9 +23,9 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// <returns></returns>
     [HttpGet]
     [ProducesResponseType(typeof(ApiResult<IReadOnlyList<Event>>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll(CancellationToken ct)
+    public async Task<IActionResult> GetAll(CancellationToken ct, [FromQuery] EventFilter? filter)
     {
-        IReadOnlyList<Event> events = await _eventService.GetAllEventsAsync(ct);
+        IReadOnlyList<Event> events = await _eventService.GetAllEventsAsync(ct, filter);
 
         return OkResult(events);
     }

@@ -53,17 +53,6 @@ public static class ModelStateMessageFormatter
            || message.Contains("non-empty request body", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Метод проверки сообщания на Json-формат
-    /// </summary>
-    /// <param name="error"></param>
-    /// <param name="message"></param>
-    /// <returns></returns>
-    private static bool IsJsonError(ModelError error, string? message)
-        => error.Exception is System.Text.Json.JsonException
-           || (message?.Contains("could not be converted", StringComparison.OrdinalIgnoreCase) ?? false)
-           || (message?.Contains("LineNumber:", StringComparison.OrdinalIgnoreCase) ?? false);
-
-    /// <summary>
     /// Метод возвращает корерктное сообщение о формате запроса
     /// </summary>
     /// <param name="field"></param>
@@ -72,6 +61,20 @@ public static class ModelStateMessageFormatter
         => field is null
             ? "Некорректный формат запроса"
             : $"Поле '{field}' имеет неверный формат";
+
+    /// <summary>
+    /// Метод проверки сообщения об ошибке на проблему с форматом данных
+    /// </summary>
+    /// <param name="error"></param>
+    /// <param name="message"></param>
+    /// <returns></returns>
+    private static bool IsFormatError(ModelError error, string? message)
+        => error.Exception is System.Text.Json.JsonException
+           or FormatException
+           or InvalidOperationException
+           || message?.Contains("could not be converted", StringComparison.OrdinalIgnoreCase) == true
+           || message?.Contains("LineNumber:", StringComparison.OrdinalIgnoreCase) == true
+           || message?.Contains("is not valid for", StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>
     /// Метод преобразования ModelError в читаемую ошибку
@@ -87,7 +90,7 @@ public static class ModelStateMessageFormatter
         return error switch
         {
             _ when IsBodyRequired(message) => field is null ? "Тело запроса обязательно" : $"Поле '{field}' обязательно",
-            _ when IsJsonError(error, message) => InvalidFormat(field),
+            _ when IsFormatError(error, message) => InvalidFormat(field),
             _ when string.IsNullOrWhiteSpace(message) => InvalidFormat(field),
             _ => field is null ? message! : $"{field}: {message}"
         };

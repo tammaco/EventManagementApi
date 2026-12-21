@@ -63,13 +63,29 @@ public class EventService : IEventService
     };
 
     /// <inheritdoc/>
-    public Task<IReadOnlyList<Event>> GetAllEventsAsync(CancellationToken ct)
+    public Task<IReadOnlyList<Event>> GetAllEventsAsync(CancellationToken ct, EventFilter? filter)
     {
         ct.ThrowIfCancellationRequested();
 
-        List<Event> snapshot = [.. _events.Values.Select(Copy)];
+        if (filter is null)
+            return Task.FromResult<IReadOnlyList<Event>>(_events.Values.Select(Copy).ToList());
 
-        return Task.FromResult<IReadOnlyList<Event>>(snapshot);
+        IEnumerable<Event> filteredEvents = _events.Values;
+
+        if (!string.IsNullOrWhiteSpace(filter.title))
+        {
+            string title = filter.title;
+            filteredEvents = filteredEvents.Where(x =>
+                x.Title.Contains(title, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (filter.from is { } from)
+            filteredEvents = filteredEvents.Where(x => x.StartAt >= from);
+
+        if (filter.to is { } to)
+            filteredEvents = filteredEvents.Where(x => x.EndAt <= to);
+
+        return Task.FromResult<IReadOnlyList<Event>>(filteredEvents.Select(Copy).ToList());
     }
 
     /// <inheritdoc/>
