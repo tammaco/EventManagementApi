@@ -1,6 +1,5 @@
 ﻿using EventManagementApi.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 
 namespace EventManagementApi.Presentation;
 
@@ -26,14 +25,6 @@ public abstract class BaseApiController : ControllerBase
     protected IActionResult CreatedResult<T>(string actionName, object routeValues, T data, string message = "Создано")
     {
         return CreatedAtAction(actionName, routeValues, new ApiResult<T>(data, message));
-    }
-
-    /// <summary>
-    /// Ответ с ошибкой и кодом
-    /// </summary>
-    protected IActionResult ErrorResult(HttpStatusCode statusCode, string message)
-    {
-        return StatusCode((int)statusCode, ApiResult.Fail(message));
     }
 
     /// <summary>

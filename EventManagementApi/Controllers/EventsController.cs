@@ -3,7 +3,6 @@ using EventManagementApi.Models;
 using EventManagementApi.Models.Event;
 using EventManagementApi.Presentation;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 
 namespace EventManagementApi.Controllers;
 
@@ -43,7 +42,7 @@ public class EventsController(IEventService eventService) : BaseApiController
     {
         Event? existingEvent = await _eventService.GetEventByIdAsync(id);
         if (existingEvent is null)
-            return ErrorResult(HttpStatusCode.NotFound, GetNotFoundText(id));
+            throw new NotFoundException(GetNotFoundText(id));
 
         return OkResult(existingEvent);
     }
@@ -78,7 +77,7 @@ public class EventsController(IEventService eventService) : BaseApiController
         Event? updatedEvent = await _eventService.UpdateEventAsync(id, dto);
 
         if (updatedEvent is null)
-            return ErrorResult(HttpStatusCode.NotFound, GetNotFoundText(id));
+            throw new NotFoundException(GetNotFoundText(id));
 
         return OkResult(updatedEvent);
     }
@@ -96,7 +95,7 @@ public class EventsController(IEventService eventService) : BaseApiController
         bool result = await _eventService.RemoveEventAsync(id);
 
         if (!result)
-            return ErrorResult(HttpStatusCode.NotFound, GetNotFoundText(id));
+            throw new NotFoundException(GetNotFoundText(id));
 
         return NoContentResult();
     }
