@@ -1,5 +1,6 @@
 ﻿using EventManagementApi.Application.Interfaces;
 using EventManagementApi.Models.Event;
+using EventManagementApi.Models.Pagination;
 using System.Collections.Concurrent;
 
 namespace EventManagementApi.Application.Services;
@@ -63,29 +64,42 @@ public class EventService : IEventService
     };
 
     /// <inheritdoc/>
-    public Task<IReadOnlyList<Event>> GetAllEventsAsync(CancellationToken ct, EventFilter? filter)
+    public Task<PaginatedResult<Event>> GetAllEventsAsync(CancellationToken ct, EventFilter? filter)
     {
         ct.ThrowIfCancellationRequested();
 
-        if (filter is null)
-            return Task.FromResult<IReadOnlyList<Event>>(_events.Values.Select(Copy).ToList());
+        IEnumerable<Event> query = _events.Values;
 
-        IEnumerable<Event> filteredEvents = _events.Values;
-
-        if (!string.IsNullOrWhiteSpace(filter.title))
+        if (filter is not null)
         {
-            string title = filter.title;
-            filteredEvents = filteredEvents.Where(x =>
-                x.Title.Contains(title, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(filter.title))
+            {
+                var title = filter.title;
+                query = query.Where(x => x.Title.Contains(title, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (filter.from is { } from)
+                query = query.Where(x => x.StartAt >= from);
+
+            if (filter.to is { } to)
+                query = query.Where(x => x.EndAt <= to);
         }
 
-        if (filter.from is { } from)
-            filteredEvents = filteredEvents.Where(x => x.StartAt >= from);
+        List<Event> filtered = [.. query];
 
-        if (filter.to is { } to)
-            filteredEvents = filteredEvents.Where(x => x.EndAt <= to);
+        int currentPage = filter?.page ?? PaginationDefaults.Page;
+        int pageSize = filter?.pageSize ?? PaginationDefaults.PageSize;
 
-        return Task.FromResult<IReadOnlyList<Event>>(filteredEvents.Select(Copy).ToList());
+        List<Event> items = [.. filtered
+            .OrderByDescending(e => e.StartAt)
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .Select(Copy)];
+
+        int totalItems = filtered.Count;
+        int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+
+        return Task.FromResult(new PaginatedResult<Event>(items, currentPage, totalPages, totalItems));
     }
 
     /// <inheritdoc/>

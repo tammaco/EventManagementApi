@@ -1,9 +1,11 @@
-﻿namespace EventManagementApi.Models.Event;
+﻿using EventManagementApi.Models.Pagination;
+
+namespace EventManagementApi.Models.Event;
 
 /// <summary>
 /// Фильтр для выборки мерприятий
 /// </summary>
-public record EventFilter
+public record EventFilter : PaginationParams
 {
     /// <summary>
     /// Поиск по названию

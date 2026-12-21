@@ -1,6 +1,7 @@
 ﻿using EventManagementApi.Application.Interfaces;
 using EventManagementApi.Models;
 using EventManagementApi.Models.Event;
+using EventManagementApi.Models.Pagination;
 using EventManagementApi.Presentation;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,10 +23,10 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// </summary>
     /// <returns></returns>
     [HttpGet]
-    [ProducesResponseType(typeof(ApiResult<IReadOnlyList<Event>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResult<PaginatedResult<Event>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken ct, [FromQuery] EventFilter? filter)
     {
-        IReadOnlyList<Event> events = await _eventService.GetAllEventsAsync(ct, filter);
+        PaginatedResult<Event> events = await _eventService.GetAllEventsAsync(ct, filter);
 
         return OkResult(events);
     }
