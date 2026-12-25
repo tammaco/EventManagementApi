@@ -111,10 +111,40 @@ dotnet run --project EventManagementApi --launch-profile http
 - Результат сортируется по startAt по убыванию, чтобы пагинация была детерминированной
 - pageSize ограничен сверху значением 100
 
-**Запрос**
+**Запрос с фильтром по title**
 
 ```bash
-curl https://localhost:7295/events?title=net
+curl https://localhost:7295/events?title=ХАКАТОН
+```
+
+**Ответ `200 OK`**
+
+```json
+{
+  "data": {
+    "items": [
+      {
+        "id": 2,
+        "title": "Хакатон по микросервисам",
+        "description": null,
+        "startAt": "2026-12-18T12:39:31.3874018Z",
+        "endAt": "2026-12-19T12:39:31.3874022Z"
+      }
+    ],
+    "currentPage": 1,
+    "totalPages": 1,
+    "totalItems": 1
+  },
+  "success": true,
+  "dateTime": "2026-12-23T12:40:09.0407203Z",
+  "message": "OK"
+}
+```
+
+**Запрос с пагинацией**
+
+```bash
+curl https://localhost:7295/events?page=1&pageSize=1 
 ```
 
 **Ответ `200 OK`**
@@ -127,16 +157,16 @@ curl https://localhost:7295/events?title=net
         "id": 1,
         "title": "Ежегодная конференция .NET",
         "description": "Продвинутая разработка на C# и .NET",
-        "startAt": "2026-12-18T14:10:07.8523593Z",
-        "endAt": "2026-12-19T14:10:07.8536433Z"
+        "startAt": "2026-12-20T12:39:31.3871765Z",
+        "endAt": "2026-12-21T12:39:31.3872756Z"
       }
     ],
     "currentPage": 1,
-    "totalPages": 1,
-    "totalItems": 1
+    "totalPages": 2,
+    "totalItems": 2
   },
   "success": true,
-  "dateTime": "2026-12-21T14:19:35.639817Z",
+  "dateTime": "2026-12-23T12:39:31.423015Z",
   "message": "OK"
 }
 ```
@@ -275,6 +305,28 @@ curl -X DELETE http://localhost:5295/events/1
 6. `page` (query, GET /events) — целое >= 1; по умолчанию 1.
 7. `pageSize` (query, GET /events) — целое в диапазоне 1..100; по умолчанию 10.
 ---
+
+## Тесты
+
+Проект **EventManagementApiTests** (xUnit) покрывает основную бизнес-логику EventService:
+- создание/получение/обновление/удаление событий, фильтрацию по title/from/to,
+- совместную работу фильтров, пагинацию и обработку несуществующих идентификаторов.
+
+Структура тестов — по функциональности:
+
+- EventServiceCrudTests.cs — создание, обновление, удаление;
+- EventServiceGetAllTests.cs — список, фильтры, пагинация;
+- EventServiceGetByIdTests.cs — получение по id.
+
+**Запуск**
+
+```
+# все тесты
+dotnet test
+
+# только тесты категории Filter (Trait)
+dotnet test --filter "Category=Filter"
+```
 
 ## Структура проекта
 

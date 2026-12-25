@@ -2,6 +2,7 @@
 using EventManagementApi.Models.Event;
 using EventManagementApi.Models.Pagination;
 using System.Collections.Concurrent;
+using System.ComponentModel.DataAnnotations;
 
 namespace EventManagementApi.Application.Services;
 
@@ -63,6 +64,17 @@ public class EventService : IEventService
         Description = e.Description,
     };
 
+    /// <summary>
+    /// Бизнес-правила валидации события
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <exception cref="ValidationException"></exception>
+    private static void ValidateDateRange(EventDto dto)
+    {
+        if (dto.StartAt.HasValue && dto.EndAt.HasValue && dto.EndAt <= dto.StartAt)
+            throw new ValidationException("Дата окончания должна быть позже даты начала");
+    }
+
     /// <inheritdoc/>
     public Task<PaginatedResult<Event>> GetAllEventsAsync(CancellationToken ct, EventFilter? filter)
     {
@@ -114,6 +126,8 @@ public class EventService : IEventService
     /// <inheritdoc/>
     public Task<Event> CreateEventAsync(EventDto dto)
     {
+        ValidateDateRange(dto);
+
         Event newEvent = new()
         {
             Id = Interlocked.Increment(ref _nextId),
@@ -131,6 +145,8 @@ public class EventService : IEventService
     /// <inheritdoc/>
     public Task<Event?> UpdateEventAsync(int id, EventDto dto)
     {
+        ValidateDateRange(dto);
+
         if (!_events.TryGetValue(id, out var existingEvent))
             return Task.FromResult<Event?>(null);
 

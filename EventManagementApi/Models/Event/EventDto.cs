@@ -5,7 +5,7 @@ namespace EventManagementApi.Models.Event;
 /// <summary>
 /// DTO модели события
 /// </summary>
-public record EventDto : IValidatableObject
+public record EventDto 
 {
     /// <summary>
     /// Название события
@@ -29,25 +29,4 @@ public record EventDto : IValidatableObject
     /// </summary>
     [Required(ErrorMessage = "Дата окончания обязательна")]
     public DateTimeOffset? EndAt { get; set; }
-
-    /// <summary>
-    /// Валидация модели события
-    /// </summary>
-    /// <param name="ctx"></param>
-    /// <returns></returns>
-    public IEnumerable<ValidationResult> Validate(ValidationContext ctx)
-    {
-        if (!StartAt.HasValue || StartAt.Value == default)
-            yield return new ValidationResult("Дата начала обязательна", [nameof(StartAt)]);
-
-        if (!EndAt.HasValue || EndAt.Value == default)
-            yield return new ValidationResult("Дата окончания обязательна", [nameof(EndAt)]);
-
-        if (StartAt.HasValue && EndAt.HasValue && EndAt <= StartAt)
-        {
-            yield return new ValidationResult(
-                "Дата окончания должна быть позже даты начала",
-                [nameof(EndAt)]);
-        }
-    }
 }
