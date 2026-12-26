@@ -294,7 +294,7 @@ curl -X DELETE http://localhost:5295/events/1
 
 ## Валидация
 
-Валидация выполняется автоматически благодаря [ApiController] + DataAnnotations + IValidatableObject на EventDto. 
+Валидация выполняется автоматически благодаря [ApiController] + DataAnnotations на EventDto. 
 При ошибке возвращается `400 Bad Request` в едином формате `ApiResult`:`success: false`, описание ошибок в `message`, поле `data` отсутствует.
 
 Проверяемые правила:
@@ -302,7 +302,7 @@ curl -X DELETE http://localhost:5295/events/1
 1. `title` — обязательное, не пустая строка (`[Required]`).
 2. `startAt` — обязательное (`[Required]`), в формате ISO 8601 с указанием смещения от UTC. Если смещение не указано, подставляется смещение сервера.
 3. `endAt` — обязательное (`[Required]`), в формате ISO 8601 с указанием смещения от UTC. Если смещение не указано, подставляется смещение сервера.
-4. `endAt` > `startAt` — кросс-полевая проверка в `EventDto.Validate`.
+4. `endAt` > `startAt` — кросс-полевая проверка в `EventService.ValidateDateRange`.
 5. `from` / `to` (query, GET /events) — при передаче должны быть корректными датами ISO 8601.
 6. `page` (query, GET /events) — целое >= 1; по умолчанию 1.
 7. `pageSize` (query, GET /events) — целое в диапазоне 1..100; по умолчанию 10.

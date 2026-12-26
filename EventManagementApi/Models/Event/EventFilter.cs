@@ -16,7 +16,7 @@ public record EventFilter : PaginationParams
     /// </summary>
     public DateTime? from { get; init; }
     /// <summary>
-    /// Дата начала до
+    /// Дата окончания до
     /// </summary>
     public DateTime? to { get; init; }
 }
