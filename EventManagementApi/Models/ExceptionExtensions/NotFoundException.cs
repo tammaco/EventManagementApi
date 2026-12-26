@@ -1,4 +1,4 @@
-﻿namespace EventManagementApi.Models;
+﻿namespace EventManagementApi.Models.ExceptionExtensions;
 
 /// <summary>
 /// Кастомный класс для исключения для отсутствующего ресурса

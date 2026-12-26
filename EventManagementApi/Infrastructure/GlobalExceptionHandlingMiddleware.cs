@@ -1,5 +1,6 @@
-﻿using EventManagementApi.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using EventManagementApi.Models.ExceptionExtensions;
+using Microsoft.AspNetCore.Mvc;
+using ValidationException = EventManagementApi.Models.ExceptionExtensions.ValidationException;
 
 namespace EventManagementApi.Infrastructure;
 /// <summary>
@@ -61,13 +62,38 @@ public class GlobalExceptionHandlingMiddleware
         }
 
         var statusCode = MapStatusCode(ex);
-
         httpContext.Response.StatusCode = statusCode;
-        httpContext.Response.ContentType = "application/json";
+        httpContext.Response.ContentType = "application/problem+json";
 
-        var error = ApiResult.Fail(ex.Message);
+        if (ex is ValidationException validationException)
+        {
+            var problem = new ValidationProblemDetails
+            {
+                Status = statusCode,
+                Title = "Bad Request",
+                Detail = "Ошибка валидации запроса",
+                Instance = httpContext.Request.Path,
+            };
+            problem.Errors[validationException.Field ?? ""] = [validationException.Message];
+            problem.Extensions["traceId"] = httpContext.TraceIdentifier;
 
-        await httpContext.Response.WriteAsJsonAsync(error);
+            await httpContext.Response.WriteAsJsonAsync(problem);
+
+            return;
+        }
+
+        var generic = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = statusCode == StatusCodes.Status404NotFound ? "Not Found" : "Internal Server Error",
+            Detail = statusCode == StatusCodes.Status500InternalServerError
+                ? "Внутренняя ошибка сервера"
+                : ex.Message,
+            Instance = httpContext.Request.Path,
+        };
+        generic.Extensions["traceId"] = httpContext.TraceIdentifier;
+
+        await httpContext.Response.WriteAsJsonAsync(generic);
     }
 
     /// <summary>

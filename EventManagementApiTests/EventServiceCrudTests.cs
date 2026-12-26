@@ -1,6 +1,6 @@
 ﻿using EventManagementApi.Application.Services;
 using EventManagementApi.Models.Event;
-using System.ComponentModel.DataAnnotations;
+using EventManagementApi.Models.ExceptionExtensions;
 
 namespace EventManagementApiTests;
 

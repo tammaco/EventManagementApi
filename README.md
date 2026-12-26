@@ -56,10 +56,11 @@ dotnet run --project EventManagementApi --launch-profile http
 
 |Поле| Тип | Описание |
 |---|---|---|
-|items|T[]|Элементы текущей страницы
-|currentPage|int|Номер текущей страницы
-|totalPages|int|Общее количество страниц
-|totalItems|int|Общее количество элементов (после фильтрации)
+|`items`|`T[]`|Элементы текущей страницы
+|`currentPage`|`int`|Номер текущей страницы
+|`pageSize`|`int`|Размер страницы
+|`totalPages`|`int`|Общее количество страниц
+|`totalItems`|`int`|Общее количество элементов (после фильтрации)
 
 ---
 
@@ -78,12 +79,38 @@ dotnet run --project EventManagementApi --launch-profile http
   "data": { ... }
 }
 ```
-Ответ с ошибкой:
+Ошибки возвращаются в формате ProblemDetails (RFC 7807)
+- 400 Bad Request — ValidationProblemDetails с полем errors (ошибки валидации по полям);
+- 404 Not Found / 500 Internal Server Error — ProblemDetails с полем detail.
+
+Для всех ошибок Content-Type: application/problem+json.
+Поле traceId — расширение (для отладки, ссылка на запись в логах).
+
+**Пример `400 Bad Request` (валидация модели)**:
+
 ```json
 {
-  "success": false,
-  "dateTime": "2026-11-30T12:00:00Z",
-  "message": "Текст ошибки"
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Ошибка валидации запроса",
+  "instance": "/events",
+  "errors": {
+    "Title": [
+      "Название обязательно для заполнения"
+    ]
+  },
+  "traceId": "0HNR35PT56DEN:00000011"
+}
+```
+
+**Пример `404 Not Found`**:
+```json
+{
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Событие с Id 45 не найдено",
+  "instance": "/events/45",
+  "traceId": "0HNR35TPRK565:00000011"
 }
 ```
 
@@ -96,11 +123,11 @@ dotnet run --project EventManagementApi --launch-profile http
 
 | Имя | Тип | Обязательный | По умолчанию | Описание |
 |---|---|---|---|---|
-| title	| string	| нет	| —	| Поиск по названию: частичное совпадение, без учёта регистра
-| from	| DateTime (ISO 8601)	| нет	| —	| Вернуть события, которые начинаются не раньше указанной даты (startAt >= from)
-| to	| DateTime (ISO 8601)	| нет	| —	| Вернуть события, которые заканчиваются не позже указанной даты (endAt <= to)
-| page	| int	| нет	| 1	| Номер страницы (>= 1)
-| pageSize	| int	| нет	| 10	| Количество событий на странице (1..100)
+| `title`	| `string`	| нет	| —	| Поиск по названию: частичное совпадение, без учёта регистра
+| `from`	| `DateTime (ISO 8601)`	| нет	| —	| Вернуть события, которые начинаются не раньше указанной даты (startAt >= from)
+| `to`	| `DateTime (ISO 8601)`	| нет	| —	| Вернуть события, которые заканчиваются не позже указанной даты (endAt <= to)
+| `page`	| `int`	| нет	| 1	| Номер страницы (>= 1)
+| `pageSize`	| `int`	| нет	| 10	| Количество событий на странице (1..100)
 
 **Правила**
 
@@ -172,6 +199,24 @@ curl https://localhost:7295/events?page=1&pageSize=1
   "message": "OK"
 }
 ```
+
+**Ответ `400 Bad Request` — некорректный формат from/to или page/pageSize вне допустимого диапазона**
+
+```json
+{
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Ошибка валидации запроса",
+  "instance": "/events",
+  "errors": {
+    "from": [
+      "The value '500' is not valid for from."
+    ]
+  },
+  "traceId": "0HNR35TPRK565:00000017"
+}
+```
+
 
 ---
 
@@ -286,16 +331,22 @@ curl -X DELETE http://localhost:5295/events/1
 | `200 OK` | Успешный `GET`, `PUT` |
 | `201 Created` | Успешный `POST` (с заголовком `Location`) |
 | `204 No Content` | Успешный `DELETE` |
-| `400 Bad Request` | Ошибка валидации тела запроса или некорректный JSON (формат `ApiResult`, без поля `data`) или некорректные query-параметры |
-| `404 Not Found` | Событие с указанным `id` не найдено |
-| `500 Internal Server Error` | Необработанное исключение |
+| `400 Bad Request` | Ошибка валидации тела запроса, некорректный JSON или некорректные query-параметры (ValidationProblemDetails, errors) |
+| `404 Not Found` | Событие с указанным `id` не найдено  (ProblemDetails)|
+| `500 Internal Server Error` | Необработанное исключение  (ProblemDetails)|
 
 ---
 
 ## Валидация
 
-Валидация выполняется автоматически благодаря [ApiController] + DataAnnotations на EventDto. 
-При ошибке возвращается `400 Bad Request` в едином формате `ApiResult`:`success: false`, описание ошибок в `message`, поле `data` отсутствует.
+Валидация выполняется на двух уровнях:
+
+1. **Формат (ASP.NET Core)** — [ApiController] + DataAnnotations на EventDto + InvalidModelStateResponseFactory.
+Ошибки возвращаются как 400 Bad Request в формате ValidationProblemDetails (errors по полям).
+
+2. **Бизнес-правила (сервис)** — EventService.ValidateDateRange бросает ValidationException с указанием поля;
+глобальный middleware (GlobalExceptionHandlingMiddleware) превращает его в 400 Bad Request
+в том же формате ValidationProblemDetails (errors по полю).
 
 Проверяемые правила:
 
@@ -306,6 +357,9 @@ curl -X DELETE http://localhost:5295/events/1
 5. `from` / `to` (query, GET /events) — при передаче должны быть корректными датами ISO 8601.
 6. `page` (query, GET /events) — целое >= 1; по умолчанию 1.
 7. `pageSize` (query, GET /events) — целое в диапазоне 1..100; по умолчанию 10.
+
+Ошибки валидации и бизнес-правил возвращаются в одинаковом формате **ValidationProblemDetails**.
+
 ---
 
 ## Тесты

@@ -1,8 +1,8 @@
 ﻿using EventManagementApi.Application.Interfaces;
 using EventManagementApi.Models.Event;
+using EventManagementApi.Models.ExceptionExtensions;
 using EventManagementApi.Models.Pagination;
 using System.Collections.Concurrent;
-using System.ComponentModel.DataAnnotations;
 
 namespace EventManagementApi.Application.Services;
 
@@ -72,7 +72,7 @@ public class EventService : IEventService
     private static void ValidateDateRange(EventDto dto)
     {
         if (dto.StartAt.HasValue && dto.EndAt.HasValue && dto.EndAt <= dto.StartAt)
-            throw new ValidationException("Дата окончания должна быть позже даты начала");
+            throw new ValidationException("Дата окончания должна быть позже даты начала", nameof(EventDto.EndAt));
     }
 
     /// <inheritdoc/>

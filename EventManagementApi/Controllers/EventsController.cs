@@ -1,6 +1,7 @@
 ﻿using EventManagementApi.Application.Interfaces;
 using EventManagementApi.Models;
 using EventManagementApi.Models.Event;
+using EventManagementApi.Models.ExceptionExtensions;
 using EventManagementApi.Models.Pagination;
 using EventManagementApi.Presentation;
 using Microsoft.AspNetCore.Mvc;

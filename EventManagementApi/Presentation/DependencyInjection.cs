@@ -1,6 +1,4 @@
-﻿using EventManagementApi.Models;
-using EventManagementApi.Presentation.Validation;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using System.Reflection;
 
 namespace EventManagementApi.Presentation;
@@ -22,8 +20,19 @@ public static class DependencyInjection
         {
             options.InvalidModelStateResponseFactory = context =>
             {
-                string errors = ModelStateMessageFormatter.Format(context.ModelState);
-                return new BadRequestObjectResult(ApiResult.Fail($"Ошибка валидации: {errors}" ));
+                var problem = new ValidationProblemDetails(context.ModelState)
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Bad Request",
+                    Detail = "Ошибка валидации запроса",
+                    Instance = context.HttpContext.Request.Path
+                };
+                problem.Extensions["traceId"] = context.HttpContext.TraceIdentifier;
+
+                return new BadRequestObjectResult(problem)
+                {
+                    ContentTypes = { "application/problem+json" }
+                };
             };
         });
 
