@@ -111,7 +111,7 @@ public class EventService : IEventService
         int totalItems = filtered.Count;
         int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
 
-        return Task.FromResult(new PaginatedResult<Event>(items, currentPage, totalPages, totalItems));
+        return Task.FromResult(new PaginatedResult<Event>(items, currentPage, pageSize, totalPages, totalItems));
     }
 
     /// <inheritdoc/>

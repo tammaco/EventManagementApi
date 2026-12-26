@@ -127,16 +127,17 @@ curl https://localhost:7295/events?title=ХАКАТОН
         "id": 2,
         "title": "Хакатон по микросервисам",
         "description": null,
-        "startAt": "2026-12-18T12:39:31.3874018Z",
-        "endAt": "2026-12-19T12:39:31.3874022Z"
+        "startAt": "2026-12-21T07:56:53.1592191Z",
+        "endAt": "2026-12-22T07:56:53.1592196Z"
       }
     ],
     "currentPage": 1,
+    "pageSize": 10,
     "totalPages": 1,
     "totalItems": 1
   },
   "success": true,
-  "dateTime": "2026-12-23T12:40:09.0407203Z",
+  "dateTime": "2026-12-26T07:56:53.2228502Z",
   "message": "OK"
 }
 ```
@@ -157,16 +158,17 @@ curl https://localhost:7295/events?page=1&pageSize=1
         "id": 1,
         "title": "Ежегодная конференция .NET",
         "description": "Продвинутая разработка на C# и .NET",
-        "startAt": "2026-12-20T12:39:31.3871765Z",
-        "endAt": "2026-12-21T12:39:31.3872756Z"
+        "startAt": "2026-12-23T07:56:53.1588588Z",
+        "endAt": "2026-12-24T07:56:53.1589885Z"
       }
     ],
     "currentPage": 1,
+    "pageSize": 1,
     "totalPages": 2,
     "totalItems": 2
   },
   "success": true,
-  "dateTime": "2026-12-23T12:39:31.423015Z",
+  "dateTime": "2026-12-26T07:57:19.3637479Z",
   "message": "OK"
 }
 ```
