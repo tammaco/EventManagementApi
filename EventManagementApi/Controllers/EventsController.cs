@@ -1,9 +1,10 @@
 ﻿using EventManagementApi.Application.Interfaces;
 using EventManagementApi.Models;
 using EventManagementApi.Models.Event;
+using EventManagementApi.Models.ExceptionExtensions;
+using EventManagementApi.Models.Pagination;
 using EventManagementApi.Presentation;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 
 namespace EventManagementApi.Controllers;
 
@@ -23,10 +24,10 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// </summary>
     /// <returns></returns>
     [HttpGet]
-    [ProducesResponseType(typeof(ApiResult<IReadOnlyList<Event>>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll(CancellationToken ct)
+    [ProducesResponseType(typeof(ApiResult<PaginatedResult<Event>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken ct, [FromQuery] EventFilter? filter)
     {
-        IReadOnlyList<Event> events = await _eventService.GetAllEventsAsync(ct);
+        PaginatedResult<Event> events = await _eventService.GetAllEventsAsync(ct, filter);
 
         return OkResult(events);
     }
@@ -43,7 +44,7 @@ public class EventsController(IEventService eventService) : BaseApiController
     {
         Event? existingEvent = await _eventService.GetEventByIdAsync(id);
         if (existingEvent is null)
-            return ErrorResult(HttpStatusCode.NotFound, GetNotFoundText(id));
+            throw new NotFoundException(GetNotFoundText(id));
 
         return OkResult(existingEvent);
     }
@@ -78,7 +79,7 @@ public class EventsController(IEventService eventService) : BaseApiController
         Event? updatedEvent = await _eventService.UpdateEventAsync(id, dto);
 
         if (updatedEvent is null)
-            return ErrorResult(HttpStatusCode.NotFound, GetNotFoundText(id));
+            throw new NotFoundException(GetNotFoundText(id));
 
         return OkResult(updatedEvent);
     }
@@ -96,7 +97,7 @@ public class EventsController(IEventService eventService) : BaseApiController
         bool result = await _eventService.RemoveEventAsync(id);
 
         if (!result)
-            return ErrorResult(HttpStatusCode.NotFound, GetNotFoundText(id));
+            throw new NotFoundException(GetNotFoundText(id));
 
         return NoContentResult();
     }

@@ -1,4 +1,5 @@
 ﻿using EventManagementApi.Models.Event;
+using EventManagementApi.Models.Pagination;
 
 namespace EventManagementApi.Application.Interfaces;
 
@@ -10,8 +11,10 @@ public interface IEventService
     /// <summary>
     /// Получение списка всех событий
     /// </summary>
+    /// <param name="ct"></param>
+    /// <param name="filter">Фильтр по событиям</param>
     /// <returns></returns>
-    Task<IReadOnlyList<Event>> GetAllEventsAsync(CancellationToken ct);
+    Task<PaginatedResult<Event>> GetAllEventsAsync(CancellationToken ct, EventFilter? filter);
 
     /// <summary>
     /// Получение события по id
