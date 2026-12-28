@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="EventManagementApi/EventManagementApi.csproj" />
+  <Project Path="EventManagementApiTests/EventManagementApiTests.csproj" />
 </Solution>

@@ -1,5 +1,7 @@
 ﻿using EventManagementApi.Application.Interfaces;
 using EventManagementApi.Models.Event;
+using EventManagementApi.Models.ExceptionExtensions;
+using EventManagementApi.Models.Pagination;
 using System.Collections.Concurrent;
 
 namespace EventManagementApi.Application.Services;
@@ -62,14 +64,54 @@ public class EventService : IEventService
         Description = e.Description,
     };
 
+    /// <summary>
+    /// Бизнес-правила валидации события
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <exception cref="ValidationException"></exception>
+    private static void ValidateDateRange(EventDto dto)
+    {
+        if (dto.StartAt.HasValue && dto.EndAt.HasValue && dto.EndAt <= dto.StartAt)
+            throw new ValidationException("Дата окончания должна быть позже даты начала", nameof(EventDto.EndAt));
+    }
+
     /// <inheritdoc/>
-    public Task<IReadOnlyList<Event>> GetAllEventsAsync(CancellationToken ct)
+    public Task<PaginatedResult<Event>> GetAllEventsAsync(CancellationToken ct, EventFilter? filter)
     {
         ct.ThrowIfCancellationRequested();
 
-        List<Event> snapshot = [.. _events.Values.Select(Copy)];
+        IEnumerable<Event> query = _events.Values;
 
-        return Task.FromResult<IReadOnlyList<Event>>(snapshot);
+        if (filter is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(filter.title))
+            {
+                var title = filter.title;
+                query = query.Where(x => x.Title.Contains(title, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (filter.from is { } from)
+                query = query.Where(x => x.StartAt >= from);
+
+            if (filter.to is { } to)
+                query = query.Where(x => x.EndAt <= to);
+        }
+
+        List<Event> filtered = [.. query];
+
+        int currentPage = filter?.page ?? PaginationDefaults.Page;
+        int pageSize = filter?.pageSize ?? PaginationDefaults.PageSize;
+
+        List<Event> items = [.. filtered
+            .OrderByDescending(e => e.StartAt)
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .Select(Copy)];
+
+        int totalItems = filtered.Count;
+        int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+
+        return Task.FromResult(new PaginatedResult<Event>(items, currentPage, pageSize, totalPages, totalItems));
     }
 
     /// <inheritdoc/>
@@ -84,6 +126,8 @@ public class EventService : IEventService
     /// <inheritdoc/>
     public Task<Event> CreateEventAsync(EventDto dto)
     {
+        ValidateDateRange(dto);
+
         Event newEvent = new()
         {
             Id = Interlocked.Increment(ref _nextId),
@@ -101,6 +145,8 @@ public class EventService : IEventService
     /// <inheritdoc/>
     public Task<Event?> UpdateEventAsync(int id, EventDto dto)
     {
+        ValidateDateRange(dto);
+
         if (!_events.TryGetValue(id, out var existingEvent))
             return Task.FromResult<Event?>(null);
 
