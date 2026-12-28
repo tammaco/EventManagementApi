@@ -1,0 +1,480 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "EventManagementApi",
+    "version": "1.0"
+  },
+  "paths": {
+    "/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Получить все события",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "description": "Поиск по названию",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Дата начала с",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Дата окончания до",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Номер страницы",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Количество элементов на странице",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaginatedResultApiResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaginatedResultApiResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaginatedResultApiResult"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Создать событие",
+        "requestBody": {
+          "description": "DTO модели события",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{id}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Получить событие по id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Идентификатор события",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Обновить событие",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Идентификатор события",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "DTO модели события",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventApiResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Удалить событие",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Идентификатор события",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Event": {
+        "required": [
+          "endAt",
+          "startAt",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Идентификатор события",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string",
+            "description": "Название события",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Описание события",
+            "nullable": true
+          },
+          "startAt": {
+            "type": "string",
+            "description": "Дата начала события (UTC)",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "description": "Дата окончания события (UTC)",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Модель события"
+      },
+      "EventApiResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Флаг, указывающий на успешность выполненного запроса"
+          },
+          "dateTime": {
+            "type": "string",
+            "description": "Дата и время ответа",
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "description": "Кастомное сообщение с дополнительной информацией",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/Event"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Класс ApiResult c возвращаемыми данными"
+      },
+      "EventDto": {
+        "required": [
+          "endAt",
+          "startAt",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Название события"
+          },
+          "description": {
+            "type": "string",
+            "description": "Описание события",
+            "nullable": true
+          },
+          "startAt": {
+            "type": "string",
+            "description": "Дата начала события в формате ISO 8601 с указанием смещения от UTC",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "description": "Дата окончания события в формате ISO 8601 с указанием смещения от UTC",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "DTO модели события"
+      },
+      "EventPaginatedResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "description": "Возвращаемые данные",
+            "nullable": true
+          },
+          "currentPage": {
+            "type": "integer",
+            "description": "Номер текущей страницы",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Размер страницы",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Общее количество страниц",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "description": "Общее количество элементов",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Модель ответа с пагинацией"
+      },
+      "EventPaginatedResultApiResult": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Флаг, указывающий на успешность выполненного запроса"
+          },
+          "dateTime": {
+            "type": "string",
+            "description": "Дата и время ответа",
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string",
+            "description": "Кастомное сообщение с дополнительной информацией",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/EventPaginatedResult"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Класс ApiResult c возвращаемыми данными"
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Events"
+    }
+  ]
+}

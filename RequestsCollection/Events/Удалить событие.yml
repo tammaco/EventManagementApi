@@ -1,0 +1,66 @@
+info:
+  name: Удалить событие
+  type: http
+  seq: 5
+  tags:
+    - Events
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/events/:id"
+  params:
+    - name: id
+      value: ""
+      type: path
+      description: Идентификатор события
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 204 Response
+    description: No Content
+    request:
+      url: "{{baseUrl}}/events/:id"
+      method: DELETE
+      params:
+        - name: id
+          value: ""
+          type: path
+          description: Идентификатор события
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 404 Response
+    description: Not Found
+    request:
+      url: "{{baseUrl}}/events/:id"
+      method: DELETE
+      params:
+        - name: id
+          value: ""
+          type: path
+          description: Идентификатор события
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/problem+json
+      body:
+        type: json
+        data: |-
+          {
+            "type": "",
+            "title": "",
+            "status": 0,
+            "detail": "",
+            "instance": ""
+          }
