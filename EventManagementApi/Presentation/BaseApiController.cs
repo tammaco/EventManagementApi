@@ -7,7 +7,6 @@ namespace EventManagementApi.Presentation;
 /// Базовый контроллер с единым форматом ответов
 /// </summary>
 [ApiController]
-[Produces("application/json")]
 [Consumes("application/json")]
 public abstract class BaseApiController : ControllerBase
 {

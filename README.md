@@ -66,9 +66,7 @@ dotnet run --project EventManagementApi --launch-profile http
 
 ## API
 
-Базовый путь: `/events`. Все ответы API возвращаются в едином формате.
-В ответах с ошибкой (`success: false`) поле `data` отсуствует.
-
+Базовый путь: `/events`. 
 Успешный ответ:
 
 ```json
@@ -209,11 +207,11 @@ curl https://localhost:7295/events?page=1&pageSize=1
   "detail": "Ошибка валидации запроса",
   "instance": "/events",
   "errors": {
-    "from": [
-      "The value '500' is not valid for from."
+    "pageSize": [
+      "Количество элементов на странице должно быть от 1 до 100"
     ]
   },
-  "traceId": "0HNR35TPRK565:00000017"
+  "traceId": "0HNR4M4MHBI21:00000001"
 }
 ```
 
@@ -265,7 +263,7 @@ curl -X POST http://localhost:5295/events \
 
 Заголовок `Location: /events/{newId}`, тело — созданный `Event` в поле data.
 
-**Ответ `400 Bad Request`** — ошибка валидации. Поле success: false, в message перечислены ошибки.
+**Ответ `400 Bad Request`** — ошибка валидации. ProblemDetails с полем detail.
 
 ---
 

@@ -39,7 +39,7 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// <returns></returns>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ApiResult<Event>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResult), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> GetById(int id)
     {
         Event? existingEvent = await _eventService.GetEventByIdAsync(id);
@@ -56,7 +56,7 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// <returns></returns>
     [HttpPost]
     [ProducesResponseType(typeof(ApiResult<Event>), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ApiResult), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> Create([FromBody] EventDto dto)
     {
         Event createdEvent = await _eventService.CreateEventAsync(dto);
@@ -72,8 +72,8 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// <returns></returns>
     [HttpPut("{id}")]
     [ProducesResponseType(typeof(ApiResult<Event>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResult), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ApiResult), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Update(int id, [FromBody] EventDto dto)
     {
         Event? updatedEvent = await _eventService.UpdateEventAsync(id, dto);
@@ -90,7 +90,7 @@ public class EventsController(IEventService eventService) : BaseApiController
     /// <param name="id">Идентификатор события</param>
     /// <returns></returns>
     [HttpDelete("{id}")]
-    [ProducesResponseType(typeof(ApiResult), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(int id)
     {

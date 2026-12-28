@@ -49,19 +49,19 @@ public class GlobalExceptionHandlingMiddleware
     /// <returns></returns>
     private async Task HandleException(HttpContext httpContext, Exception ex)
     {
-        _logger.LogError(
-            ex,
-            "Unhandled exception. Method={Method}, Path={Path}, RequestId={RequestId}",
-            httpContext.Request.Method,
-            httpContext.Request.Path,
-            httpContext.Request.Headers["x-request-id"]);
+        int statusCode = MapStatusCode(ex);
+        bool is500statusCode = statusCode == StatusCodes.Status500InternalServerError;
 
-        if (httpContext.Response.HasStarted)
+        if (is500statusCode)
         {
-            return;
+            _logger.LogError(
+                ex,
+                "Unhandled exception. Method={Method}, Path={Path}, RequestId={RequestId}",
+                httpContext.Request.Method,
+                httpContext.Request.Path,
+                httpContext.Request.Headers["x-request-id"]);
         }
 
-        var statusCode = MapStatusCode(ex);
         httpContext.Response.StatusCode = statusCode;
         httpContext.Response.ContentType = "application/problem+json";
 
@@ -86,9 +86,7 @@ public class GlobalExceptionHandlingMiddleware
         {
             Status = statusCode,
             Title = statusCode == StatusCodes.Status404NotFound ? "Not Found" : "Internal Server Error",
-            Detail = statusCode == StatusCodes.Status500InternalServerError
-                ? "Внутренняя ошибка сервера"
-                : ex.Message,
+            Detail = is500statusCode ? "Внутренняя ошибка сервера" : ex.Message,
             Instance = httpContext.Request.Path,
         };
         generic.Extensions["traceId"] = httpContext.TraceIdentifier;
